@@ -64,7 +64,7 @@
               {{ detailData.status === 'active' ? '启用' : '停用' }}
             </el-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ detailData.created_at }}</el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{ displayTime(detailData.created_at) }}</el-descriptions-item>
           <el-descriptions-item label="内容">
             <div
               v-if="detailData.content"
@@ -80,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayTime } from '@multi-tenant-saas/ui-core/display-time'
 import { ref, reactive, h } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, ElTag, ElButton } from 'element-plus'

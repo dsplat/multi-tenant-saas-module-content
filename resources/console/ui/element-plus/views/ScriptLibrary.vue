@@ -86,7 +86,7 @@
             </div>
           </el-descriptions-item>
           <el-descriptions-item label="创建时间">
-            {{ detailData.created_at }}
+            {{ displayTime(detailData.created_at) }}
           </el-descriptions-item>
         </el-descriptions>
       </template>
@@ -95,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayTime } from '@multi-tenant-saas/ui-core/display-time'
 import { ref, reactive, onMounted, h } from 'vue'
 import { ElMessage, ElMessageBox, ElTag, type FormInstance, type FormRules } from 'element-plus'
 import ProTable from '@multi-tenant-saas/console/components/common/ProTable/ProTable.vue'
