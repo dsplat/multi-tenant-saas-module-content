@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MultiTenantSaas\Modules\Content\Services;
 
 use Illuminate\Support\Facades\DB;
-use MultiTenantSaas\Context\TenantContext;
 use MultiTenantSaas\Contracts\IdGeneratorContract;
 use MultiTenantSaas\Modules\Content\Models\SensitiveWord;
 
@@ -34,7 +33,7 @@ class SensitiveWordService
      */
     public function batchImport(int $tenantId, array $words): int
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $now = now();
         $rows = [];
@@ -69,7 +68,7 @@ class SensitiveWordService
      */
     public function checkContent(int $tenantId, string $content): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $words = SensitiveWord::where('tenant_id', $tenantId)
             ->where('status', 'active')

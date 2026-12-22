@@ -6,7 +6,6 @@ namespace MultiTenantSaas\Modules\Content\Services;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use MultiTenantSaas\Context\TenantContext;
 use MultiTenantSaas\Contracts\IdGeneratorContract;
 use MultiTenantSaas\Modules\Content\Contracts\ContentAudienceTaggerContract;
 use MultiTenantSaas\Modules\Content\Models\MaterialEvent;
@@ -28,7 +27,7 @@ class MaterialRadarService
      */
     public function trackView($tenantId, $materialId, $userId, array $metadata = []): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $event = MaterialEvent::create([
             'event_id' => $this->idGenerator->generate(),
@@ -51,7 +50,7 @@ class MaterialRadarService
      */
     public function trackReadDuration($tenantId, $materialId, $userId, $duration, array $metadata = []): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $event = MaterialEvent::create([
             'event_id' => $this->idGenerator->generate(),
@@ -74,7 +73,7 @@ class MaterialRadarService
      */
     public function trackShare($tenantId, $materialId, $userId, array $metadata = []): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $event = MaterialEvent::create([
             'event_id' => $this->idGenerator->generate(),
@@ -98,7 +97,7 @@ class MaterialRadarService
      */
     public function getMaterialAnalytics($tenantId, $materialId, array $dateRange = []): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $startDate = $this->parseDate($dateRange['start'] ?? null, now()->subDays(30));
         $endDate = $this->parseDate($dateRange['end'] ?? null, now(), true);
@@ -173,7 +172,7 @@ class MaterialRadarService
      */
     public function autoTagCustomer($tenantId, $userId, array $rules = []): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         // 默认规则
         $defaultRules = [

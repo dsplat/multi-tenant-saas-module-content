@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MultiTenantSaas\Modules\Content\Services;
 
 use Illuminate\Database\Eloquent\Collection;
-use MultiTenantSaas\Context\TenantContext;
 use MultiTenantSaas\Contracts\IdGeneratorContract;
 use MultiTenantSaas\Modules\Content\Models\Script;
 
@@ -17,7 +16,7 @@ class ScriptService
 
     public function create($tenantId, array $data): Script
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         return Script::create([
             'script_id' => $this->idGenerator->generate(),
@@ -37,7 +36,7 @@ class ScriptService
 
     public function search($tenantId, string $keyword): Collection
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         return Script::where('tenant_id', $tenantId)
             ->where(function ($q) use ($keyword) {
@@ -49,7 +48,7 @@ class ScriptService
 
     public function incrementUsage($tenantId, $scriptId): void
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         Script::where('script_id', $scriptId)
             ->where('tenant_id', $tenantId)
@@ -58,7 +57,7 @@ class ScriptService
 
     public function getScripts($tenantId, ?string $category = null, $perPage = 20, ?string $status = null, ?string $keyword = null): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $query = Script::where('tenant_id', $tenantId);
         if ($category !== null) {
@@ -92,7 +91,7 @@ class ScriptService
      */
     public function duplicate($tenantId, $scriptId): Script
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $script = Script::where('script_id', $scriptId)
             ->where('tenant_id', $tenantId)
@@ -101,7 +100,7 @@ class ScriptService
         return Script::create([
             'script_id' => $this->idGenerator->generate(),
             'tenant_id' => $tenantId,
-            'title' => $script->title . '（副本）',
+            'title' => $script->title.'（副本）',
             'category' => $script->category,
             'content' => $script->content,
             'tags' => $script->tags,
@@ -115,7 +114,7 @@ class ScriptService
 
     public function getScript($tenantId, $scriptId): Script
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         return Script::where('script_id', $scriptId)
             ->where('tenant_id', $tenantId)
@@ -124,7 +123,7 @@ class ScriptService
 
     public function update($tenantId, $scriptId, array $data): Script
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $script = Script::where('script_id', $scriptId)
             ->where('tenant_id', $tenantId)
@@ -138,7 +137,7 @@ class ScriptService
 
     public function delete($tenantId, $scriptId): bool
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $script = Script::where('script_id', $scriptId)
             ->where('tenant_id', $tenantId)
@@ -149,7 +148,7 @@ class ScriptService
 
     public function getCategories($tenantId): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         return Script::where('tenant_id', $tenantId)
             ->selectRaw('category, COUNT(*) as count')
@@ -161,7 +160,7 @@ class ScriptService
 
     public function getUsageStats($tenantId): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $stats = Script::where('tenant_id', $tenantId)
             ->selectRaw('COUNT(*) as total, SUM(usage_count) as total_usage, AVG(usage_count) as avg_usage')
@@ -184,7 +183,7 @@ class ScriptService
 
     public function recommend($tenantId, string $context, $limit = 5): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         // 分词提取关键词（按空格/标点分割，取长度>=2的词）
         $words = preg_split('/[\s,，。.!！?？;；：:]+/u', $context);

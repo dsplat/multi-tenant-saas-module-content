@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MultiTenantSaas\Modules\Content\Services;
 
 use Illuminate\Database\Eloquent\Collection;
-use MultiTenantSaas\Context\TenantContext;
 use MultiTenantSaas\Contracts\IdGeneratorContract;
 use MultiTenantSaas\Modules\Content\Models\SensitiveWord;
 
@@ -17,7 +16,7 @@ class ContentComplianceService
 
     public function check($tenantId, string $content, string $type = 'text'): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $words = SensitiveWord::where('tenant_id', $tenantId)->get();
         $hits = [];
@@ -38,14 +37,14 @@ class ContentComplianceService
 
     public function getRules($tenantId): Collection
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         return SensitiveWord::where('tenant_id', $tenantId)->get();
     }
 
     public function addRule($tenantId, array $rule): int
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $word = SensitiveWord::create([
             'sensitive_word_id' => $this->idGenerator->generate(),

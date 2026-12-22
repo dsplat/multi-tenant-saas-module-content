@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MultiTenantSaas\Modules\Content\Services;
 
-use MultiTenantSaas\Context\TenantContext;
 use MultiTenantSaas\Contracts\IdGeneratorContract;
 use MultiTenantSaas\Modules\Content\Models\InspectionAlert;
 use MultiTenantSaas\Modules\Content\Models\InspectionResult;
@@ -20,7 +19,7 @@ class QualityInspectionService
 
     public function listRules(int $tenantId, array $filters): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $query = InspectionRule::where('tenant_id', $tenantId);
 
@@ -49,7 +48,7 @@ class QualityInspectionService
 
     public function createRule(int $tenantId, array $data): InspectionRule
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         return InspectionRule::create([
             'inspection_rule_id' => $this->idGenerator->generate(),
@@ -66,7 +65,7 @@ class QualityInspectionService
 
     public function updateRule(int $tenantId, int $ruleId, array $data): InspectionRule
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $rule = InspectionRule::where('inspection_rule_id', $ruleId)
             ->where('tenant_id', $tenantId)
@@ -79,7 +78,7 @@ class QualityInspectionService
 
     public function deleteRule(int $tenantId, int $ruleId): bool
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $rule = InspectionRule::where('inspection_rule_id', $ruleId)
             ->where('tenant_id', $tenantId)
@@ -90,7 +89,7 @@ class QualityInspectionService
 
     public function toggleRule(int $tenantId, int $ruleId): InspectionRule
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $rule = InspectionRule::where('inspection_rule_id', $ruleId)
             ->where('tenant_id', $tenantId)
@@ -105,7 +104,7 @@ class QualityInspectionService
 
     public function listResults(int $tenantId, array $filters): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $query = InspectionResult::where('tenant_id', $tenantId)->with('rule');
 
@@ -122,7 +121,7 @@ class QualityInspectionService
             $query->where('created_at', '>=', $filters['start_date']);
         }
         if (! empty($filters['end_date'])) {
-            $query->where('created_at', '<=', $filters['end_date'] . ' 23:59:59');
+            $query->where('created_at', '<=', $filters['end_date'].' 23:59:59');
         }
 
         $paginator = $query->orderByDesc('created_at')
@@ -139,7 +138,7 @@ class QualityInspectionService
 
     public function getResult(int $tenantId, int $resultId): InspectionResult
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         return InspectionResult::where('inspection_result_id', $resultId)
             ->where('tenant_id', $tenantId)
@@ -149,7 +148,7 @@ class QualityInspectionService
 
     public function reviewResult(int $tenantId, int $resultId, string $action): InspectionResult
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $result = InspectionResult::where('inspection_result_id', $resultId)
             ->where('tenant_id', $tenantId)
@@ -165,7 +164,7 @@ class QualityInspectionService
 
     public function resultStats(int $tenantId, ?string $startDate = null, ?string $endDate = null): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $query = InspectionResult::where('tenant_id', $tenantId);
 
@@ -173,7 +172,7 @@ class QualityInspectionService
             $query->where('created_at', '>=', $startDate);
         }
         if ($endDate) {
-            $query->where('created_at', '<=', $endDate . ' 23:59:59');
+            $query->where('created_at', '<=', $endDate.' 23:59:59');
         }
 
         $stats = $query->selectRaw("
@@ -190,7 +189,7 @@ class QualityInspectionService
         // 按规则类型分布
         $byType = InspectionResult::where('inspection_results.tenant_id', $tenantId)
             ->when($startDate, fn ($q) => $q->where('inspection_results.created_at', '>=', $startDate))
-            ->when($endDate, fn ($q) => $q->where('inspection_results.created_at', '<=', $endDate . ' 23:59:59'))
+            ->when($endDate, fn ($q) => $q->where('inspection_results.created_at', '<=', $endDate.' 23:59:59'))
             ->join('inspection_rules', 'inspection_results.rule_id', '=', 'inspection_rules.inspection_rule_id')
             ->selectRaw('inspection_rules.type, COUNT(*) as count')
             ->groupBy('inspection_rules.type')
@@ -214,7 +213,7 @@ class QualityInspectionService
 
     public function listAlerts(int $tenantId, array $filters): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $query = InspectionAlert::where('tenant_id', $tenantId)->with('result.rule');
 
@@ -236,7 +235,7 @@ class QualityInspectionService
 
     public function handleAlert(int $tenantId, int $alertId): InspectionAlert
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $alert = InspectionAlert::where('alert_id', $alertId)
             ->where('tenant_id', $tenantId)

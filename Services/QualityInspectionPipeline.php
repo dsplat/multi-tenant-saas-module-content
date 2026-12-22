@@ -6,7 +6,6 @@ namespace MultiTenantSaas\Modules\Content\Services;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use MultiTenantSaas\Context\TenantContext;
 use MultiTenantSaas\Contracts\IdGeneratorContract;
 use MultiTenantSaas\Modules\Content\Models\InspectionAlert;
 use MultiTenantSaas\Modules\Content\Models\InspectionResult;
@@ -36,7 +35,7 @@ class QualityInspectionPipeline
      */
     public function inspect(int $tenantId, string $sourceType, int $sourceId, string $content): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         if (empty(trim($content))) {
             return [];
@@ -65,7 +64,7 @@ class QualityInspectionPipeline
         }
 
         if (! empty($hits)) {
-            Log::info("[QualityInspection] Tenant {$tenantId}: {$sourceType}#{$sourceId} hit " . count($hits) . ' rule(s)');
+            Log::info("[QualityInspection] Tenant {$tenantId}: {$sourceType}#{$sourceId} hit ".count($hits).' rule(s)');
         }
 
         return $hits;
@@ -129,7 +128,7 @@ class QualityInspectionPipeline
         ];
 
         foreach ($promisePatterns as $pattern) {
-            if (@preg_match('/' . $pattern . '/u', $content, $matches)) {
+            if (@preg_match('/'.$pattern.'/u', $content, $matches)) {
                 return $matches[0] ?? $pattern;
             }
         }
@@ -154,8 +153,8 @@ class QualityInspectionPipeline
         ];
 
         foreach ($compliancePatterns as $pattern) {
-            if (@preg_match('/' . $pattern . '/u', $content, $matches)) {
-                return '[隐私信息] ' . substr($matches[0], 0, 4) . '****';
+            if (@preg_match('/'.$pattern.'/u', $content, $matches)) {
+                return '[隐私信息] '.substr($matches[0], 0, 4).'****';
             }
         }
 
@@ -185,7 +184,7 @@ class QualityInspectionPipeline
         $regexes = $conditions['regex'] ?? [];
         $regexHits = [];
         foreach ($regexes as $regex) {
-            if (@preg_match('/' . $regex . '/u', $content, $m)) {
+            if (@preg_match('/'.$regex.'/u', $content, $m)) {
                 $regexHits[] = $m[0] ?? $regex;
             }
         }

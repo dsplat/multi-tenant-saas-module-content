@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace MultiTenantSaas\Modules\Content\Services;
 
 use Illuminate\Database\Eloquent\Collection;
-use MultiTenantSaas\Context\TenantContext;
 use MultiTenantSaas\Contracts\IdGeneratorContract;
 use MultiTenantSaas\Modules\Content\Models\Material;
 use MultiTenantSaas\Modules\Content\Models\SensitiveWord;
@@ -18,7 +17,7 @@ class MaterialService
 
     public function create($tenantId, array $data): Material
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         return Material::create([
             'material_id' => $this->idGenerator->generate(),
@@ -45,7 +44,7 @@ class MaterialService
      */
     public function list($tenantId, array $filters = [], int $perPage = 20): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $query = Material::where('tenant_id', $tenantId);
 
@@ -84,7 +83,7 @@ class MaterialService
 
     public function update($tenantId, $materialId, array $data): Material
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $material = Material::where('material_id', $materialId)
             ->where('tenant_id', $tenantId)
@@ -107,7 +106,7 @@ class MaterialService
      */
     public function duplicate($tenantId, $materialId): Material
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $material = Material::where('material_id', $materialId)
             ->where('tenant_id', $tenantId)
@@ -116,7 +115,7 @@ class MaterialService
         return Material::create([
             'material_id' => $this->idGenerator->generate(),
             'tenant_id' => $tenantId,
-            'title' => $material->title . '（副本）',
+            'title' => $material->title.'（副本）',
             'type' => $material->type,
             'content' => $material->content,
             'file_url' => $material->file_url,
@@ -131,7 +130,7 @@ class MaterialService
 
     public function categorize($tenantId, $materialId, string $category): Material
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $material = Material::where('material_id', $materialId)
             ->where('tenant_id', $tenantId)
@@ -149,7 +148,7 @@ class MaterialService
      */
     public function checkCompliance($tenantId, $materialId): array
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $material = Material::where('material_id', $materialId)
             ->where('tenant_id', $tenantId)
@@ -165,7 +164,7 @@ class MaterialService
             ];
         }
 
-        $content = ($material->title ?? '') . ' ' . ($material->content ?? '');
+        $content = ($material->title ?? '').' '.($material->content ?? '');
 
         $sensitiveWords = SensitiveWord::where('tenant_id', $tenantId)
             ->where('status', 'active')
@@ -192,7 +191,7 @@ class MaterialService
 
     public function search($tenantId, string $keyword): Collection
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         return Material::where('tenant_id', $tenantId)
             ->where(function ($q) use ($keyword) {
@@ -204,7 +203,7 @@ class MaterialService
 
     public function delete($tenantId, $materialId): bool
     {
-        TenantContext::setTenantId((string) $tenantId);
+        ContentTenant::requireCurrent($tenantId);
 
         $material = Material::where('material_id', $materialId)
             ->where('tenant_id', $tenantId)
